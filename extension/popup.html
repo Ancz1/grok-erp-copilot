@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Grok ERP Copilot</title>
+  <style>
+    body {
+      width: 320px; margin: 0; padding: 14px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      background: #0f172a; color: #e2e8f0;
+    }
+    h1 { font-size: 14px; margin: 0 0 10px; }
+    label { display: block; font-size: 11px; color: #94a3b8; margin: 8px 0 4px; }
+    input {
+      width: 100%; box-sizing: border-box; padding: 7px 8px;
+      border-radius: 6px; border: 1px solid #334155;
+      background: #020617; color: #f8fafc; font-size: 12px;
+    }
+    button {
+      width: 100%; margin-top: 12px; padding: 8px 10px;
+      border: 0; border-radius: 6px; background: #38bdf8;
+      color: #082f49; font-weight: 700; cursor: pointer;
+    }
+    pre {
+      margin-top: 10px; padding: 8px; border-radius: 6px;
+      background: #020617; border: 1px solid #1e293b;
+      font-size: 11px; max-height: 180px; overflow: auto; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Grok ERP Copilot Capture</h1>
+  <label for="endpoint">Local Workbench URL</label>
+  <input id="endpoint" value="http://127.0.0.1:8765" />
+  <label for="token">Capture Token (optional)</label>
+  <input id="token" type="password" placeholder="Optional Bearer token" />
+  <button id="captureBtn">Capture Current Product Page</button>
+  <pre id="output">Ready to capture structured product metadata.</pre>
+  <script src="popup.js"></script>
+</body>
+</html>
