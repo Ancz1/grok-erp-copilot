@@ -1,0 +1,75 @@
+[
+  {
+    "sku": "HOME-LED-001",
+    "source_url": "https://example-supplier.com/items/home-led-001",
+    "title": "Rechargeable Magnetic Under-Cabinet Motion Sensor LED Light Bar 40cm",
+    "category": "Home & Lighting",
+    "brand": "Generic",
+    "source_cost": 4.8,
+    "domestic_shipping": 0.6,
+    "packaging": {
+      "weight_g": 215,
+      "length_cm": 42.0,
+      "width_cm": 5.0,
+      "height_cm": 3.5,
+      "provenance": "measured",
+      "evidence_note": "Digital scale + caliper measurement from sample batch #2026-11"
+    },
+    "images": [
+      "https://cdn.example.com/products/home-led-001-main.jpg",
+      "https://cdn.example.com/products/home-led-001-spec.jpg"
+    ],
+    "attributes": {
+      "power_source": "USB-C Rechargeable",
+      "color_temperature": "3000K / 4500K / 6000K",
+      "material": "Aluminum Alloy + PC"
+    }
+  },
+  {
+    "sku": "DESK-ORG-042",
+    "source_url": "https://example-supplier.com/items/desk-org-042",
+    "title": "Foldable Aluminum Laptop Stand with 360 Rotating Base",
+    "category": "Office & Accessories",
+    "brand": "Generic",
+    "source_cost": 9.2,
+    "domestic_shipping": 1.1,
+    "packaging": {
+      "weight_g": 780,
+      "length_cm": 26.5,
+      "width_cm": 22.0,
+      "height_cm": 5.2,
+      "provenance": "estimated",
+      "evidence_note": "Estimated from supplier carton table; confirmed by operator",
+      "operator_confirmed": true
+    },
+    "images": [
+      "https://cdn.example.com/products/desk-org-042-main.jpg"
+    ],
+    "attributes": {
+      "material": "CNC Aluminum",
+      "compatibility": "11-17 inch laptops"
+    }
+  },
+  {
+    "sku": "KITCH-SIL-009",
+    "source_url": "https://example-supplier.com/items/kitch-sil-009",
+    "title": "Silicone Air Fryer Liner Reusable Basket 2-Pack",
+    "category": "Kitchen & Dining",
+    "brand": "Generic",
+    "source_cost": 2.9,
+    "domestic_shipping": 0.4,
+    "packaging": {
+      "weight_g": 310,
+      "length_cm": 21.0,
+      "width_cm": 21.0,
+      "height_cm": 7.0,
+      "provenance": "estimated",
+      "evidence_note": "Unverified draft estimate",
+      "operator_confirmed": false
+    },
+    "images": [],
+    "attributes": {
+      "material": "Food-grade silicone"
+    }
+  }
+]

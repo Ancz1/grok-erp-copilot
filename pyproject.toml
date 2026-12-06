@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grok-erp-copilot"
+version = "0.2.0"
+description = "AI-native cross-border e-commerce listing pipeline, landed-cost margin engine, and Chrome MV3 capture toolkit powered by xAI Grok."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+  {name = "Ancz1"}
+]
+keywords = ["grok", "xai", "ecommerce", "erp", "chrome-extension", "pricing", "ai-agent"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business",
+  "Topic :: Software Development :: Libraries",
+]
+
+[project.scripts]
+grok-erp = "grok_erp_copilot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

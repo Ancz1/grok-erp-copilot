@@ -1,0 +1,33 @@
+{
+  "policy_name": "cross-border-standard-v1",
+  "currency": "USD",
+  "target_net_margin": 0.18,
+  "min_net_margin": 0.12,
+  "platform_commission_rate": 0.12,
+  "payment_fee_rate": 0.025,
+  "fixed_handling_fee": 1.25,
+  "volumetric_divisor": 6000,
+  "freight_tiers": [
+    {
+      "name": "small-parcel-economy",
+      "max_weight_g": 500,
+      "base_fee": 2.4,
+      "per_100g_fee": 0.65
+    },
+    {
+      "name": "standard-air",
+      "max_weight_g": 2000,
+      "base_fee": 4.2,
+      "per_100g_fee": 0.58
+    },
+    {
+      "name": "heavy-line",
+      "max_weight_g": 10000,
+      "base_fee": 8.5,
+      "per_100g_fee": 0.45
+    }
+  ],
+  "default_stock": 10,
+  "require_measured_packaging_for_auto_publish": false,
+  "allow_confirmed_estimated_packaging": true
+}
