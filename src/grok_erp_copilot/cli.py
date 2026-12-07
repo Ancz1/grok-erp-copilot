@@ -10,6 +10,7 @@ from typing import Sequence
 
 from .gates import evaluate_publish_gates
 from .grok_client import optimize_listing_with_grok
+from .io_csv import export_audit_csv, load_catalog_csv
 from .models import PricingPolicy, ProductRecord
 from .pricing import margin_sensitivity_table, solve_unit_economics
 from .server import WorkbenchServer
@@ -24,7 +25,10 @@ def _load_policy(path: str | None) -> PricingPolicy:
 
 
 def _load_catalog(path: str) -> list[ProductRecord]:
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    p = Path(path)
+    if p.suffix.lower() == ".csv":
+        return load_catalog_csv(p)
+    raw = json.loads(p.read_text(encoding="utf-8"))
     if isinstance(raw, dict):
         raw = [raw]
     return [ProductRecord.from_dict(item) for item in raw]
@@ -33,23 +37,36 @@ def _load_catalog(path: str) -> list[ProductRecord]:
 def cmd_audit(args: argparse.Namespace) -> int:
     policy = _load_policy(args.policy)
     products = _load_catalog(args.catalog)
-    reports = [evaluate_publish_gates(p, policy).to_dict() for p in products]
+    currency = (args.currency or policy.currency).upper()
+    gate_objs = [evaluate_publish_gates(p, policy, target_currency=currency) for p in products]
+    reports = [g.to_dict() for g in gate_objs]
+
+    if args.csv_out:
+        out_path = export_audit_csv(gate_objs, args.csv_out)
+        if not args.json:
+            print(f"Exported CSV audit report to {out_path}")
 
     if args.json:
-        print(json.dumps({"policy": policy.policy_name, "reports": reports}, indent=2, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"policy": policy.policy_name, "currency": currency, "reports": reports},
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
         return 0
 
-    print(f"Policy: {policy.policy_name} ({policy.currency}, target margin {policy.target_net_margin:.0%})")
-    print("-" * 86)
-    print(f"{'SKU':<16} {'STATUS':<17} {'LANDED':>9} {'PRICE':>9} {'MARGIN':>8}  NOTES")
-    print("-" * 86)
+    print(f"Policy: {policy.policy_name} ({currency}, target margin {policy.target_net_margin:.0%})")
+    print("-" * 90)
+    print(f"{'SKU':<16} {'STATUS':<17} {'LANDED':>10} {'PRICE':>10} {'MARGIN':>8}  NOTES")
+    print("-" * 90)
     for rep in reports:
         pricing = rep.get("pricing") or {}
-        landed = f"${pricing['landed_cost']:.2f}" if pricing else "—"
-        price = f"${pricing['recommended_price']:.2f}" if pricing else "—"
+        landed = f"{pricing['landed_cost']:.2f} {currency}" if pricing else "—"
+        price = f"{pricing['recommended_price']:.2f} {currency}" if pricing else "—"
         margin = f"{pricing['net_margin']*100:.1f}%" if pricing else "—"
         summary = "; ".join(f["code"] for f in rep["findings"]) or "OK"
-        print(f"{rep['sku']:<16} {rep['status']:<17} {landed:>9} {price:>9} {margin:>8}  {summary}")
+        print(f"{rep['sku']:<16} {rep['status']:<17} {landed:>10} {price:>10} {margin:>8}  {summary}")
     return 0
 
 
@@ -57,8 +74,14 @@ def cmd_price(args: argparse.Namespace) -> int:
     policy = _load_policy(args.policy)
     products = _load_catalog(args.catalog)
     target = next((p for p in products if p.sku == args.sku), products[0])
-    breakdown = solve_unit_economics(target, policy, selling_price_override=args.price)
-    sensitivity = margin_sensitivity_table(target, policy)
+    currency = (args.currency or policy.currency).upper()
+    breakdown = solve_unit_economics(
+        target,
+        policy,
+        selling_price_override=args.price,
+        target_currency=currency,
+    )
+    sensitivity = margin_sensitivity_table(target, policy, target_currency=currency)
     print(
         json.dumps(
             {"breakdown": breakdown.to_dict(), "sensitivity": sensitivity},
@@ -107,16 +130,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_audit = sub.add_parser("audit", help="Run pre-publish provenance and margin gates on a catalog JSON.")
-    p_audit.add_argument("catalog", help="Path to catalog JSON file.")
+    p_audit = sub.add_parser("audit", help="Run pre-publish provenance and margin gates on a JSON or CSV catalog.")
+    p_audit.add_argument("catalog", help="Path to catalog JSON or CSV file.")
     p_audit.add_argument("--policy", help="Optional pricing policy JSON path.")
+    p_audit.add_argument("--currency", help="Target output currency (e.g. USD, EUR, GBP, CNY, RUB, JPY).")
+    p_audit.add_argument("--csv-out", help="Optional path to export spreadsheet-ready CSV audit report.")
     p_audit.add_argument("--json", action="store_true", help="Output structured JSON.")
     p_audit.set_defaults(func=cmd_audit)
 
     p_price = sub.add_parser("price", help="Solve unit economics and price sensitivity for a SKU.")
-    p_price.add_argument("catalog", help="Path to catalog JSON file.")
+    p_price.add_argument("catalog", help="Path to catalog JSON or CSV file.")
     p_price.add_argument("--sku", help="SKU to price (defaults to first item).")
     p_price.add_argument("--policy", help="Optional pricing policy JSON path.")
+    p_price.add_argument("--currency", help="Target output currency (e.g. USD, EUR, GBP, CNY, RUB, JPY).")
     p_price.add_argument("--price", type=float, help="Optional fixed selling price override.")
     p_price.set_defaults(func=cmd_price)
 

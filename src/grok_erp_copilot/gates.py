@@ -51,6 +51,7 @@ def evaluate_publish_gates(
     product: ProductRecord,
     policy: PricingPolicy,
     selling_price_override: float | None = None,
+    target_currency: str | None = None,
 ) -> GateReport:
     """Enforce deterministic pre-publish gates before a draft SKU can enter outbox."""
     findings: list[GateFinding] = []
@@ -128,7 +129,10 @@ def evaluate_publish_gates(
     if pkg.is_valid_dimensions():
         try:
             pricing_result = solve_unit_economics(
-                product, policy, selling_price_override=selling_price_override
+                product,
+                policy,
+                selling_price_override=selling_price_override,
+                target_currency=target_currency,
             )
             if pricing_result.net_margin < policy.min_net_margin:
                 findings.append(

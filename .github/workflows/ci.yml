@@ -22,7 +22,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run Chrome MV3 extension tests
         run: node tests/test_extension.mjs
-      - name: Smoke-test CLI audit
+      - name: Smoke-test CLI audit (JSON, CSV, and multi-currency FX)
         env:
           PYTHONPATH: src
-        run: python -m grok_erp_copilot audit examples/sample_catalog.json --policy config/policy.example.json
+        run: |
+          python -m grok_erp_copilot audit examples/sample_catalog.json --policy config/policy.example.json
+          python -m grok_erp_copilot audit examples/sample_catalog.csv --currency EUR

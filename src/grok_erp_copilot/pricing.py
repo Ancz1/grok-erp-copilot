@@ -56,10 +56,22 @@ def estimate_freight(packaging: PackagingSpec, policy: PricingPolicy) -> tuple[f
     return freight, tier, round(billable_g, 2), round(vol_g, 2)
 
 
+def convert_currency(amount: float, target_currency: str, policy: PricingPolicy) -> tuple[float, str, float]:
+    """Convert an amount in policy base currency into target_currency using policy FX table."""
+    code = target_currency.upper().strip() or policy.currency.upper()
+    if code == policy.currency.upper():
+        return round(amount, 2), code, 1.0
+    rate = policy.fx_rates_from_base.get(code)
+    if rate is None or rate <= 0:
+        raise ValueError(f"Unsupported target currency '{code}'; available: {sorted(policy.fx_rates_from_base)}")
+    return round(amount * rate, 2), code, rate
+
+
 def solve_unit_economics(
     product: ProductRecord,
     policy: PricingPolicy,
     selling_price_override: float | None = None,
+    target_currency: str | None = None,
 ) -> PricingBreakdown:
     """Compute break-even and target-margin selling price from landed unit cost."""
     if product.source_cost < 0 or product.domestic_shipping < 0:
@@ -74,13 +86,14 @@ def solve_unit_economics(
         raise ValueError("commission + payment fee + target margin must be < 1.0")
 
     freight, tier, billable_g, vol_g = estimate_freight(product.packaging, policy)
-    landed_cost = round(
-        product.source_cost
-        + product.domestic_shipping
-        + freight
-        + policy.fixed_handling_fee,
-        2,
-    )
+    out_currency = (target_currency or policy.currency).upper().strip()
+    _, out_currency, fx_rate = convert_currency(1.0, out_currency, policy)
+
+    source_cost_out = round(product.source_cost * fx_rate, 2)
+    domestic_out = round(product.domestic_shipping * fx_rate, 2)
+    freight_out = round(freight * fx_rate, 2)
+    handling_out = round(policy.fixed_handling_fee * fx_rate, 2)
+    landed_cost = round(source_cost_out + domestic_out + freight_out + handling_out, 2)
 
     break_even_price = round(landed_cost / (1.0 - variable_fee_rate), 2)
     target_price = round(
@@ -118,14 +131,14 @@ def solve_unit_economics(
 
     return PricingBreakdown(
         sku=product.sku,
-        currency=policy.currency,
-        source_cost=round(product.source_cost, 2),
-        domestic_shipping=round(product.domestic_shipping, 2),
-        international_freight=freight,
+        currency=out_currency,
+        source_cost=source_cost_out,
+        domestic_shipping=domestic_out,
+        international_freight=freight_out,
         freight_tier=tier.name,
         billable_weight_g=billable_g,
         volumetric_weight_g=vol_g,
-        fixed_handling_fee=round(policy.fixed_handling_fee, 2),
+        fixed_handling_fee=handling_out,
         landed_cost=landed_cost,
         break_even_price=break_even_price,
         recommended_price=final_price,
@@ -142,13 +155,19 @@ def margin_sensitivity_table(
     product: ProductRecord,
     policy: PricingPolicy,
     deltas: tuple[float, ...] = (-0.10, -0.05, 0.0, 0.05, 0.10),
+    target_currency: str | None = None,
 ) -> list[dict[str, float]]:
     """Simulate margin and ROI across +/- price adjustments around the target price."""
-    base = solve_unit_economics(product, policy)
+    base = solve_unit_economics(product, policy, target_currency=target_currency)
     rows: list[dict[str, float]] = []
     for delta in deltas:
         price = round(base.recommended_price * (1.0 + delta), 2)
-        sim = solve_unit_economics(product, policy, selling_price_override=price)
+        sim = solve_unit_economics(
+            product,
+            policy,
+            selling_price_override=price,
+            target_currency=target_currency,
+        )
         rows.append(
             {
                 "price_delta_pct": round(delta * 100, 1),

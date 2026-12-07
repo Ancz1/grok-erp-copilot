@@ -106,13 +106,23 @@ class PricingPolicy:
     default_stock: int = 10
     require_measured_packaging_for_auto_publish: bool = False
     allow_confirmed_estimated_packaging: bool = True
+    fx_rates_from_base: dict[str, float] = field(
+        default_factory=lambda: {
+            "USD": 1.0,
+            "EUR": 0.92,
+            "GBP": 0.79,
+            "CNY": 7.24,
+            "RUB": 96.5,
+            "JPY": 154.0,
+        }
+    )
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "PricingPolicy":
         tiers = [FreightTier.from_dict(item) for item in data.get("freight_tiers", [])]
         policy = cls(
             policy_name=str(data.get("policy_name", "custom")),
-            currency=str(data.get("currency", "USD")),
+            currency=str(data.get("currency", "USD")).upper(),
             target_net_margin=float(data.get("target_net_margin", 0.18)),
             min_net_margin=float(data.get("min_net_margin", 0.12)),
             platform_commission_rate=float(data.get("platform_commission_rate", 0.12)),
@@ -129,6 +139,10 @@ class PricingPolicy:
         )
         if tiers:
             policy.freight_tiers = tiers
+        if isinstance(data.get("fx_rates_from_base"), dict):
+            policy.fx_rates_from_base.update(
+                {str(k).upper(): float(v) for k, v in data["fx_rates_from_base"].items()}
+            )
         return policy
 
 

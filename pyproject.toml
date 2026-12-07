@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "grok-erp-copilot"
-version = "0.2.0"
+version = "0.2.1"
 description = "AI-native cross-border e-commerce listing pipeline, landed-cost margin engine, and Chrome MV3 capture toolkit powered by xAI Grok."
 readme = "README.md"
 license = {text = "MIT"}

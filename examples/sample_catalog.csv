@@ -1,0 +1,4 @@
+sku,title,category,brand,source_url,source_cost,domestic_shipping,weight_g,length_cm,width_cm,height_cm,provenance,evidence_note,operator_confirmed,images
+HOME-LED-001,Rechargeable Magnetic Under-Cabinet Motion Sensor LED Light Bar 40cm,Home & Lighting,Generic,https://example-supplier.com/items/home-led-001,4.80,0.60,215,42,5,3.5,measured,Digital scale + caliper measurement,true,https://cdn.example.com/products/home-led-001-main.jpg
+DESK-ORG-042,Foldable Aluminum Laptop Stand with 360 Rotating Base,Office & Accessories,Generic,https://example-supplier.com/items/desk-org-042,9.20,1.10,780,26.5,22,5.2,estimated,Supplier carton table confirmed by operator,true,https://cdn.example.com/products/desk-org-042-main.jpg
+KITCH-SIL-009,Silicone Air Fryer Liner Reusable Basket 2-Pack,Kitchen & Dining,Generic,https://example-supplier.com/items/kitch-sil-009,2.90,0.40,310,21,21,7,estimated,Unverified draft estimate,false,
