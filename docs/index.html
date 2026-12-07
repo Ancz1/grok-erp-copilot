@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Grok ERP Copilot — Interactive Cross-Border Workbench</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --surface: #0f1724;
+      --surface-2: #141f30;
+      --border: #22324a;
+      --text: #e8effa;
+      --muted: #8ea3c1;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --pass: #22c55e;
+      --warn: #f59e0b;
+      --block: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #122136 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 16, 26, 0.88);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid; place-items: center;
+      font-weight: 800; color: #06111e; font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .links { display: flex; gap: 10px; align-items: center; }
+    .chip {
+      font-size: 12px; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); text-decoration: none;
+    }
+    .chip.accent {
+      background: var(--accent-soft); color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    main {
+      max-width: 1180px; margin: 22px auto 40px; padding: 0 24px;
+      display: grid; gap: 18px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .grid {
+      display: grid; grid-template-columns: 1.05fr 1.2fr; gap: 18px;
+    }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 15px; display: flex;
+      justify-content: space-between; align-items: center;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 12px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0a1019; color: var(--text);
+      font-size: 13px;
+    }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    button {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); cursor: pointer;
+      font-size: 12px; font-weight: 600;
+    }
+    button.primary {
+      background: var(--accent); color: #051320; border-color: transparent;
+    }
+    button:hover { filter: brightness(1.08); }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .PASS { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .REVIEW_REQUIRED { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .BLOCKED { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; }
+    .finding {
+      padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 12px;
+      border: 1px solid var(--border); background: #0b121d;
+    }
+    .finding.blocker { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .finding.warning { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .finding.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    pre {
+      margin: 10px 0 0; padding: 12px; border-radius: 10px;
+      background: #070c13; border: 1px solid var(--border);
+      font-size: 12px; color: #cbd5e1; overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">G</div>
+        <div>
+          <h1>Grok ERP Copilot <span style="color:var(--accent);font-weight:500;">v0.2.1</span></h1>
+          <p>Cross-Border Unit Economics · Provenance Publish Gates · Chrome MV3 Capture</p>
+        </div>
+      </div>
+      <div class="links">
+        <span class="chip accent">Live Browser Sandbox</span>
+        <a class="chip" href="https://github.com/Ancz1/grok-erp-copilot" target="_blank" rel="noreferrer">GitHub Repo</a>
+        <a class="chip" href="https://ancz1.github.io/grok-bench/" target="_blank" rel="noreferrer">grok-bench Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis">
+      <div class="kpi">
+        <div class="label">Recommended Selling Price</div>
+        <div class="val" id="kpiPrice">—</div>
+        <div class="sub" id="kpiBreakEven">Break-even: —</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Landed Unit Cost</div>
+        <div class="val" id="kpiLanded">—</div>
+        <div class="sub" id="kpiFreight">Freight tier: —</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Target Net Profit / ROI</div>
+        <div class="val" id="kpiProfit">—</div>
+        <div class="sub" id="kpiMargin">Margin: —</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Pre-Publish Gate Status</div>
+        <div class="val" id="kpiGate">—</div>
+        <div class="sub" id="kpiWeight">Billable weight: —</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>
+          <span>SKU Inputs &amp; Packaging Provenance</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:400;">Real-time solver</span>
+        </h2>
+        <div class="presets">
+          <button class="primary" data-preset="led">Sample 1: LED Bar (PASS)</button>
+          <button data-preset="stand">Sample 2: Laptop Stand (REVIEW)</button>
+          <button data-preset="liner">Sample 3: Air Fryer Liner (BLOCKED)</button>
+        </div>
+        <div class="form-grid">
+          <div><label>SKU</label><input id="sku" value="HOME-LED-001" /></div>
+          <div>
+            <label>Output Currency (FX)</label>
+            <select id="currency">
+              <option value="USD" selected>USD ($1.00)</option>
+              <option value="EUR">EUR (0.92)</option>
+              <option value="GBP">GBP (0.79)</option>
+              <option value="CNY">CNY (7.24)</option>
+              <option value="RUB">RUB (96.50)</option>
+              <option value="JPY">JPY (154.00)</option>
+            </select>
+          </div>
+          <div><label>Source Cost (USD base)</label><input id="source_cost" type="number" step="0.1" value="4.80" /></div>
+          <div><label>Domestic Shipping (USD)</label><input id="domestic_shipping" type="number" step="0.1" value="0.60" /></div>
+          <div><label>Actual Weight (g)</label><input id="weight_g" type="number" value="215" /></div>
+          <div><label>Target Net Margin (%)</label><input id="target_margin" type="number" step="1" value="18" /></div>
+          <div><label>Length (cm)</label><input id="length_cm" type="number" step="0.5" value="42" /></div>
+          <div><label>Width (cm)</label><input id="width_cm" type="number" step="0.5" value="5" /></div>
+          <div><label>Height (cm)</label><input id="height_cm" type="number" step="0.5" value="3.5" /></div>
+          <div>
+            <label>Packaging Provenance</label>
+            <select id="provenance">
+              <option value="measured" selected>measured (verified scale/caliper)</option>
+              <option value="estimated">estimated (requires confirmation)</option>
+              <option value="missing">missing</option>
+            </select>
+          </div>
+          <div>
+            <label>Operator Confirmed?</label>
+            <select id="confirmed">
+              <option value="true" selected>Yes (with evidence note)</option>
+              <option value="false">No (unverified)</option>
+            </select>
+          </div>
+          <div>
+            <label>HTTPS Images Attached?</label>
+            <select id="has_images">
+              <option value="true" selected>Yes (valid HTTPS gallery)</option>
+              <option value="false">No (missing images)</option>
+            </select>
+          </div>
+        </div>
+        <div id="gateFindings"></div>
+      </section>
+
+      <section class="card">
+        <h2><span>±10% Price Sensitivity &amp; Grok Listing Preview</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Price Shift</th>
+              <th>Selling Price</th>
+              <th>Net Profit</th>
+              <th>Net Margin</th>
+              <th>ROI</th>
+            </tr>
+          </thead>
+          <tbody id="sensitivityRows"></tbody>
+        </table>
+        <h2 style="margin-top:16px;"><span>Structured Grok API Listing Payload</span></h2>
+        <pre id="grokPreview"></pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const FX = { USD: 1.0, EUR: 0.92, GBP: 0.79, CNY: 7.24, RUB: 96.5, JPY: 154.0 };
+    const TIERS = [
+      { name: "small-parcel-economy", max_g: 500, base: 2.4, per100: 0.65 },
+      { name: "standard-air", max_g: 2000, base: 4.2, per100: 0.58 },
+      { name: "heavy-line", max_g: 10000, base: 8.5, per100: 0.45 },
+    ];
+    const PRESETS = {
+      led: {
+        sku: "HOME-LED-001", title: "Rechargeable Magnetic Motion Sensor LED Light Bar 40cm",
+        category: "Home & Lighting", source_cost: 4.8, domestic_shipping: 0.6,
+        weight_g: 215, length_cm: 42, width_cm: 5, height_cm: 3.5,
+        provenance: "measured", confirmed: "true", has_images: "true"
+      },
+      stand: {
+        sku: "DESK-ORG-042", title: "Foldable Aluminum Laptop Stand with 360 Rotating Base",
+        category: "Office & Accessories", source_cost: 9.2, domestic_shipping: 1.1,
+        weight_g: 780, length_cm: 26.5, width_cm: 22, height_cm: 5.2,
+        provenance: "estimated", confirmed: "true", has_images: "true"
+      },
+      liner: {
+        sku: "KITCH-SIL-009", title: "Silicone Air Fryer Liner Reusable Basket 2-Pack",
+        category: "Kitchen & Dining", source_cost: 2.9, domestic_shipping: 0.4,
+        weight_g: 310, length_cm: 21, width_cm: 21, height_cm: 7,
+        provenance: "estimated", confirmed: "false", has_images: "false"
+      }
+    };
+    let currentTitle = PRESETS.led.title;
+    let currentCategory = PRESETS.led.category;
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (val, cur) => `${val.toFixed(2)} ${cur}`;
+
+    function compute() {
+      const sku = $("sku").value.trim() || "SKU-001";
+      const cur = $("currency").value;
+      const fx = FX[cur] || 1;
+      const src = Math.max(0, Number($("source_cost").value) || 0);
+      const dom = Math.max(0, Number($("domestic_shipping").value) || 0);
+      const w = Number($("weight_g").value) || 0;
+      const l = Number($("length_cm").value) || 0;
+      const wd = Number($("width_cm").value) || 0;
+      const h = Number($("height_cm").value) || 0;
+      const targetMargin = Math.min(0.6, Math.max(0.01, (Number($("target_margin").value) || 18) / 100));
+      const prov = $("provenance").value;
+      const confirmed = $("confirmed").value === "true";
+      const hasImages = $("has_images").value === "true";
+
+      const commRate = 0.12;
+      const payRate = 0.025;
+      const varRate = commRate + payRate;
+      const handlingUsd = 1.25;
+
+      const volG = (l * wd * h / 6000) * 1000;
+      const billableG = Math.max(w, volG);
+      const tier = TIERS.find((t) => billableG <= t.max_g) || TIERS[TIERS.length - 1];
+      const freightUsd = tier.base + Math.ceil(Math.max(billableG, 1) / 100) * tier.per100;
+      const landed = (src + dom + freightUsd + handlingUsd) * fx;
+      const breakEven = landed / (1 - varRate);
+      const recPrice = landed / (1 - varRate - targetMargin);
+      const profit = recPrice - landed - recPrice * varRate;
+      const margin = profit / recPrice;
+      const roi = profit / landed;
+
+      const findings = [];
+      if (!hasImages) findings.push({ sev: "blocker", code: "IMAGES_MISSING", msg: "At least one verified HTTPS product image is required." });
+      if (w <= 0 || l <= 0 || wd <= 0 || h <= 0) findings.push({ sev: "blocker", code: "PACKAGING_INCOMPLETE", msg: "Dimensions and weight must be > 0 (zero-filling prohibited)." });
+      else if (prov === "missing") findings.push({ sev: "blocker", code: "PACKAGING_PROVENANCE_MISSING", msg: "Packaging must be explicitly tagged measured or estimated." });
+      else if (prov === "estimated" && !confirmed) findings.push({ sev: "blocker", code: "ESTIMATED_PACKAGING_UNCONFIRMED", msg: "Estimated packaging requires evidence note and operator confirmation." });
+      else if (prov === "estimated") findings.push({ sev: "warning", code: "PACKAGING_ESTIMATED_CONFIRMED", msg: "Operator-confirmed ESTIMATED specs; never auto-upgrade to measured." });
+      if (volG > w * 1.25) findings.push({ sev: "warning", code: "VOLUMETRIC_WEIGHT_HIGH", msg: `Volumetric (${volG.toFixed(0)}g) exceeds actual (${w}g) by >25%.` });
+
+      const status = findings.some((f) => f.sev === "blocker")
+        ? "BLOCKED"
+        : findings.some((f) => f.sev === "warning")
+          ? "REVIEW_REQUIRED"
+          : "PASS";
+
+      $("kpiPrice").textContent = fmt(recPrice, cur);
+      $("kpiBreakEven").textContent = `Break-even: ${fmt(breakEven, cur)}`;
+      $("kpiLanded").textContent = fmt(landed, cur);
+      $("kpiFreight").textContent = `Tier: ${tier.name}`;
+      $("kpiProfit").textContent = fmt(profit, cur);
+      $("kpiMargin").textContent = `Net margin ${(margin * 100).toFixed(1)}% · ROI ${(roi * 100).toFixed(1)}%`;
+      $("kpiGate").innerHTML = `<span class="pill ${status}">${status}</span>`;
+      $("kpiWeight").textContent = `Billable: ${billableG.toFixed(0)}g (vol ${volG.toFixed(0)}g)`;
+
+      const fBox = $("gateFindings");
+      fBox.innerHTML = findings.length
+        ? findings.map((f) => `<div class="finding ${f.sev}"><strong>${f.code}</strong> — ${f.msg}</div>`).join("")
+        : `<div class="finding ok"><strong>ALL_GATES_PASSED</strong> — Ready for Grok listing generation &amp; outbox publish.</div>`;
+
+      const deltas = [-0.1, -0.05, 0, 0.05, 0.1];
+      $("sensitivityRows").innerHTML = deltas.map((d) => {
+        const p = recPrice * (1 + d);
+        const np = p - landed - p * varRate;
+        const nm = (np / p) * 100;
+        const r = (np / landed) * 100;
+        return `<tr>
+          <td>${d >= 0 ? "+" : ""}${(d * 100).toFixed(0)}%</td>
+          <td><strong>${fmt(p, cur)}</strong></td>
+          <td>${fmt(np, cur)}</td>
+          <td>${nm.toFixed(1)}%</td>
+          <td>${r.toFixed(1)}%</td>
+        </tr>`;
+      }).join("");
+
+      $("grokPreview").textContent = JSON.stringify({
+        endpoint: "https://api.x.ai/v1/chat/completions",
+        model: "grok-3-mini",
+        sku,
+        gate_status: status,
+        seo_title: currentTitle,
+        recommended_price: `${recPrice.toFixed(2)} ${cur}`,
+        provenance_guard: prov.toUpperCase(),
+        compliance_notes: [
+          "Brand kept as Generic to avoid trademark infringement.",
+          `Packaging provenance preserved as '${prov}'.`
+        ]
+      }, null, 2);
+    }
+
+    document.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", compute));
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        currentTitle = p.title;
+        currentCategory = p.category;
+        $("sku").value = p.sku;
+        $("source_cost").value = p.source_cost;
+        $("domestic_shipping").value = p.domestic_shipping;
+        $("weight_g").value = p.weight_g;
+        $("length_cm").value = p.length_cm;
+        $("width_cm").value = p.width_cm;
+        $("height_cm").value = p.height_cm;
+        $("provenance").value = p.provenance;
+        $("confirmed").value = p.confirmed;
+        $("has_images").value = p.has_images;
+        compute();
+      });
+    });
+    compute();
+  </script>
+</body>
+</html>
